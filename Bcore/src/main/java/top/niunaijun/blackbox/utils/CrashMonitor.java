@@ -551,15 +551,10 @@ public class CrashMonitor {
         
         @Override
         public boolean attemptRecovery(CrashInfo crashInfo) {
-            try {
-                
-                return true; 
-            } catch (Exception e) {
-                Slog.w(TAG, "Java exception recovery failed: " + e.getMessage());
-                return false;
-            }
+            // Recording a fatal exception does not restore application state.
+            return false;
         }
-        
+
         @Override
         public int getPriority() {
             return 100;
@@ -580,15 +575,10 @@ public class CrashMonitor {
         
         @Override
         public boolean attemptRecovery(CrashInfo crashInfo) {
-            try {
-                
-                return true; 
-            } catch (Exception e) {
-                Slog.w(TAG, "Native crash recovery failed: " + e.getMessage());
-                return false;
-            }
+            // Recording a fatal exception does not restore application state.
+            return false;
         }
-        
+
         @Override
         public int getPriority() {
             return 90;
