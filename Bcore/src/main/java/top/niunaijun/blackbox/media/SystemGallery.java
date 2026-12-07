@@ -5,7 +5,6 @@ import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.ContentValues;
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.database.ContentObserver;
 import android.database.Cursor;
@@ -28,10 +27,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import top.niunaijun.blackbox.BlackBoxCore;
 
-/** Index system metadata only after consent. File contents stay in the device's MediaStore. */
+/** Index system metadata only for clones allowed to see all photos. File contents stay in the device's MediaStore. */
 public final class SystemGallery {
     static final int OWNER = Integer.MIN_VALUE;
-    private static final String KEY = "system_gallery";
     private static final AtomicBoolean dirty = new AtomicBoolean(true);
     private static boolean observing;
     private static final ContentObserver observer = new ContentObserver(null) {
@@ -60,27 +58,18 @@ public final class SystemGallery {
         return true;
     }
 
-    private static SharedPreferences prefs(Context context) {
-        return context.getSharedPreferences("gallery_access", Context.MODE_PRIVATE);
-    }
-
+    /** The host can read the whole gallery. Which clones may see it is decided per clone by {@link CloneMediaAccess}. */
     public static synchronized boolean isEnabled(Context context) {
-        if (!prefs(context).getBoolean(KEY, false)) return false;
         if (hasPermission(context)) return true;
-        setEnabled(context, false);
+        // Revoke previously published file paths, including paths cached by a running clone.
+        if (gate(context).delete() || observing) revoke(context);
         return false;
     }
 
-    public static synchronized void setEnabled(Context context, boolean enable) {
-        boolean allowed = enable && hasPermission(context);
-        prefs(context).edit().putBoolean(KEY, allowed).apply();
-        if (!allowed) {
-            // Revoke previously published file paths, including paths cached by a running clone.
-            gate(context).delete();
-            if (observing) {
-                context.getContentResolver().unregisterContentObserver(observer);
-                observing = false;
-            }
+    private static void revoke(Context context) {
+        if (observing) {
+            context.getContentResolver().unregisterContentObserver(observer);
+            observing = false;
         }
         dirty.set(true);
         BlackBoxMediaProvider.notifyGalleries(context);

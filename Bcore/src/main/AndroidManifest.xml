@@ -538,6 +538,9 @@
             android:excludeFromRecents="true"
             android:theme="@style/LauncherTheme" />
 
+        <activity android:name=".media.MediaPermissionActivity" android:exported="false"
+            android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density" />
         <activity android:name=".fake.network.CloneNetworkActivity" android:exported="false"
             android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <service android:name=".fake.network.CloneVpnService" android:exported="true"

@@ -2,6 +2,12 @@ package top.niunaijun.blackbox.fake.service;
 
 import android.content.pm.PackageManager;
 
+import java.lang.reflect.Method;
+
+import top.niunaijun.blackbox.app.BActivityThread;
+import top.niunaijun.blackbox.fake.hook.MethodHook;
+import top.niunaijun.blackbox.media.CloneMediaAccess;
+
 import black.android.app.BRActivityThread;
 import black.android.app.BRContextImpl;
 import black.android.os.BRServiceManager;
@@ -47,11 +53,35 @@ public class IPermissionManagerProxy extends BinderInvocationStub {
         addMethodHook(new ValueMethodProxy("removeOnPermissionsChangeListener", 0));
         addMethodHook(new ValueMethodProxy("checkDeviceIdentifierAccess", false));
         addMethodHook(new PkgMethodProxy("shouldShowRequestPermissionRationale"));
+        addMethodHook(new CheckPermission());
         if (BuildCompat.isOreo()) {
             addMethodHook(new ValueMethodProxy("notifyDexLoad", 0));
             addMethodHook(new ValueMethodProxy("notifyPackageUse", 0));
             addMethodHook(new ValueMethodProxy("setInstantAppCookie", false));
             addMethodHook(new ValueMethodProxy("isInstantApp", false));
+        }
+    }
+
+    // PackageManager.checkPermission(perm, pkg) lands here on Android 11+. Argument order differs by release.
+    static class CheckPermission extends MethodHook {
+        @Override
+        protected String getMethodName() {
+            return "checkPermission";
+        }
+
+        @Override
+        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            String permission = null;
+            boolean self = false;
+            if (args != null) {
+                for (Object arg : args) {
+                    if (!(arg instanceof String)) continue;
+                    if (CloneMediaAccess.isMediaPermission((String) arg)) permission = (String) arg;
+                    else if (arg.equals(BActivityThread.getAppPackageName())) self = true;
+                }
+            }
+            Integer result = self ? CloneMediaAccess.guestResult(permission) : null;
+            return result != null ? result : method.invoke(who, args);
         }
     }
 

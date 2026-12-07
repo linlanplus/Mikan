@@ -2,4 +2,10 @@
 <resources>
     <string name="black_box_service_name">:black</string>
     <string name="app_icon">default icon</string>
+    <string name="bb_media_title">Allow %1$s to access photos and videos on this device?</string>
+    <string name="bb_media_allow_all">Allow all</string>
+    <string name="bb_media_allow_selected">Select photos</string>
+    <string name="bb_media_deny">Don\'t allow</string>
+    <string name="bb_media_picker_unavailable">System photo picker unavailable</string>
+    <string name="bb_media_host_denied">Mikan needs access to all photos and videos first. The clone keeps its current access.</string>
 </resources>

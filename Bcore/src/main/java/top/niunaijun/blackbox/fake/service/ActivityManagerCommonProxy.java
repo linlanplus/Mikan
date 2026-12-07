@@ -24,6 +24,7 @@ import top.niunaijun.blackbox.core.env.SamsungHealthCompat;
 import top.niunaijun.blackbox.fake.hook.MethodHook;
 import top.niunaijun.blackbox.fake.hook.ProxyMethod;
 import top.niunaijun.blackbox.fake.provider.FileProviderHandler;
+import top.niunaijun.blackbox.media.CloneMediaAccess;
 import top.niunaijun.blackbox.utils.ComponentUtils;
 import top.niunaijun.blackbox.utils.MethodParameterUtils;
 import top.niunaijun.blackbox.utils.Slog;
@@ -97,6 +98,12 @@ public class ActivityManagerCommonProxy {
             
             
             if (intent.getParcelableExtra("_B_|_target_") != null) {
+                return method.invoke(who, args);
+            }
+            // A clone asking for photos gets Mikan's per-clone dialog, which returns the framework's result extras.
+            Intent mediaRequest = CloneMediaAccess.redirectPermissionRequest(intent);
+            if (mediaRequest != null) {
+                replaceIntentArg(args, intent, mediaRequest);
                 return method.invoke(who, args);
             }
             if (ComponentUtils.isRequestInstall(intent)) {

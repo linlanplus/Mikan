@@ -25,6 +25,7 @@ import black.android.app.BRContextImpl;
 import black.android.app.ContextImpl;
 import black.android.content.pm.BRPackageManager;
 import top.niunaijun.blackbox.BlackBoxCore;
+import top.niunaijun.blackbox.media.CloneMediaAccess;
 import top.niunaijun.blackbox.app.BActivityThread;
 import top.niunaijun.blackbox.core.env.AppSystemEnv;
 import top.niunaijun.blackbox.core.env.SamsungHealthCompat;
@@ -760,6 +761,8 @@ public class IPackageManagerProxy extends BinderInvocationStub {
             }
 
             
+            Integer mediaResult = CloneMediaAccess.guestResult(permission);
+            if (mediaResult != null) return mediaResult;
             if (isStorageOrMediaPermission(permission)) {
                 Slog.d(TAG, "SimpleAudioPermissionHook: Granting storage/media permission: " + permission + " to " + packageName);
                 return PackageManager.PERMISSION_GRANTED;
@@ -790,6 +793,8 @@ public class IPackageManagerProxy extends BinderInvocationStub {
             }
 
             
+            Integer mediaResult = CloneMediaAccess.guestResult(permission);
+            if (mediaResult != null) return mediaResult;
             if (isStorageOrMediaPermission(permission)) {
                 Slog.d(TAG, "CheckSelfPermission: Granting storage/media permission: " + permission + " to " + packageName);
                 return PackageManager.PERMISSION_GRANTED;

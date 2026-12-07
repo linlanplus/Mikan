@@ -40,6 +40,8 @@ public class BlackBoxMediaProvider extends ContentProvider {
 
     private boolean showsSystemGallery(Uri uri) {
         return (BlackBoxMediaContract.isImagesUri(uri) || BlackBoxMediaContract.isVideosUri(uri) || BlackBoxMediaContract.isFilesUri(uri))
+                && CloneMediaAccess.state(BlackBoxMediaContract.getUserId(uri), uri.getQueryParameter(BlackBoxMediaContract.GUEST_PACKAGE))
+                == CloneMediaAccess.ALL
                 && SystemGallery.isEnabled(getContext());
     }
 
@@ -53,7 +55,6 @@ public class BlackBoxMediaProvider extends ContentProvider {
     private Uri systemSource(Uri uri) {
         if (!isPickerUri(uri)) return showsSystemGallery(uri) ? BlackBoxMediaStore.systemSource(uri) : null;
         Context ctx = getContext();
-        if (!SystemGallery.isEnabled(ctx)) return null;
         Uri selected = BlackBoxMediaContract.toPublicUri(uri);
         List<String> parts = selected.getPathSegments();
         if (BlackBoxMediaContract.MEDIA_DOCUMENTS.equals(selected.getAuthority()) &&

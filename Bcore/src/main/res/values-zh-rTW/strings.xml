@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bb_media_title">允許「%1$s」存取此裝置上的相片和影片嗎？</string>
+    <string name="bb_media_allow_all">全部允許</string>
+    <string name="bb_media_allow_selected">選取相片</string>
+    <string name="bb_media_deny">不允許</string>
+    <string name="bb_media_picker_unavailable">找不到系統選圖器</string>
+    <string name="bb_media_host_denied">需要先允許小橘存取全部相片和影片。這個分身的權限維持不變。</string>
+</resources>

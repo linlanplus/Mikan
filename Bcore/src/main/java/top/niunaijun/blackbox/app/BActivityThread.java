@@ -466,6 +466,7 @@ public class BActivityThread extends IBActivityThread.Stub {
         }
 
         NativeCore.init(Build.VERSION.SDK_INT);
+        top.niunaijun.blackbox.media.CloneMediaAccess.disableClientPermissionCache();
         assert packageContext != null;
         IOCore.get().enableRedirect(packageContext);
 

@@ -33,6 +33,7 @@ import black.android.content.BRContentProviderNative;
 import black.android.content.pm.BRUserInfo;
 import black.android.util.BRSingleton;
 import top.niunaijun.blackbox.BlackBoxCore;
+import top.niunaijun.blackbox.media.CloneMediaAccess;
 import top.niunaijun.blackbox.app.BActivityThread;
 import top.niunaijun.blackbox.core.env.AppSystemEnv;
 import top.niunaijun.blackbox.core.env.SamsungHealthCompat;
@@ -984,6 +985,10 @@ public class IActivityManagerProxy extends ClassInvocationStub {
             }
 
             
+            if (isGuestCall(args)) {
+                Integer mediaResult = CloneMediaAccess.guestResult(permission);
+                if (mediaResult != null) return mediaResult;
+            }
             if (isStorageOrMediaPermission(permission)) {
                 Slog.d(TAG, "ActivityManager checkPermission: Granting storage/media permission: " + permission);
                 return PackageManager.PERMISSION_GRANTED;
@@ -1007,6 +1012,12 @@ public class IActivityManagerProxy extends ClassInvocationStub {
             }
             return super.hook(who, method, args);
         }
+    }
+
+    // checkPermission(perm, pid, uid[, deviceId]) also answers for other callers, such as clients of a guest provider.
+    private static boolean isGuestCall(Object[] args) {
+        if (args == null || args.length < 3 || !(args[1] instanceof Integer)) return true;
+        return (int) args[1] == android.os.Process.myPid();
     }
 
     private static boolean isAudioPermission(String permission) {

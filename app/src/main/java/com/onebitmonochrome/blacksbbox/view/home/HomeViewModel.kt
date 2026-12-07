@@ -99,6 +99,7 @@ class HomeViewModel(private val repo: AppsRepository) : BaseViewModel() {
                 Log.e(TAG, "Error removing user ${clone.userId}: ${e.message}")
             }
             runCatching { top.niunaijun.blackbox.fake.network.ProxyConfig.forget(clone.userId, clone.packageName) }
+            runCatching { top.niunaijun.blackbox.media.CloneMediaAccess.forget(clone.userId, clone.packageName) }
             CloneStore.removeClone(clone.key)
             load()
         }
