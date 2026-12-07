@@ -204,11 +204,36 @@ public class BActivityThread extends IBActivityThread.Stub {
         return mBoundApplication != null;
     }
 
-    public Service createService(ServiceInfo serviceInfo, IBinder token) {
-        if (!BActivityThread.currentActivityThread().isInit()) {
-            BActivityThread.currentActivityThread().bindApplication(serviceInfo.packageName, serviceInfo.processName);
+    // Binding can fail without producing AppBindData. Do not attach a service
+    // to an uninitialized guest application.
+    private ClassLoader resolveServiceClassLoader(ServiceInfo serviceInfo) {
+        if (serviceInfo == null) {
+            Slog.e(TAG, "Cannot create service without ServiceInfo");
+            return null;
         }
-        ClassLoader classLoader = BRLoadedApk.get(mBoundApplication.info).getClassLoader();
+        if (!isInit()) {
+            bindApplication(serviceInfo.packageName, serviceInfo.processName);
+        }
+        AppBindData data = mBoundApplication;
+        if (data == null || data.info == null || mInitialApplication == null) {
+            Slog.e(TAG, "Cannot create service: application not ready, pkg="
+                    + serviceInfo.packageName + ", service=" + serviceInfo.name
+                    + ", userId=" + getUserId());
+            return null;
+        }
+        ClassLoader loader = BRLoadedApk.get(data.info).getClassLoader();
+        if (loader == null) {
+            Slog.e(TAG, "Cannot create service: missing class loader, service="
+                    + serviceInfo.name);
+        }
+        return loader;
+    }
+
+    public Service createService(ServiceInfo serviceInfo, IBinder token) {
+        ClassLoader classLoader = resolveServiceClassLoader(serviceInfo);
+        if (classLoader == null) {
+            return null;
+        }
         Service service;
         try {
             service = (Service) classLoader.loadClass(serviceInfo.name).newInstance();
@@ -260,10 +285,10 @@ public class BActivityThread extends IBActivityThread.Stub {
     }
 
     public JobService createJobService(ServiceInfo serviceInfo) {
-        if (!BActivityThread.currentActivityThread().isInit()) {
-            BActivityThread.currentActivityThread().bindApplication(serviceInfo.packageName, serviceInfo.processName);
+        ClassLoader classLoader = resolveServiceClassLoader(serviceInfo);
+        if (classLoader == null) {
+            return null;
         }
-        ClassLoader classLoader = BRLoadedApk.get(mBoundApplication.info).getClassLoader();
         JobService service;
         try {
             service = (JobService) classLoader.loadClass(serviceInfo.name).newInstance();

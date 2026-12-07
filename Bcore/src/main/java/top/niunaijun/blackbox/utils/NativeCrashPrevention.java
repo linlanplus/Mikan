@@ -10,7 +10,6 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.channels.FileChannel;
 import java.util.HashMap;
@@ -93,49 +92,11 @@ public class NativeCrashPrevention {
             Slog.d(TAG, "Signal handlers prepared (requires native implementation)");
             
             
-            Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
-                @Override
-                public void uncaughtException(Thread thread, Throwable throwable) {
-                    handleNativeCrash(thread, throwable);
-                }
-            });
+            // Leave Java uncaught exception handling to CrashMonitor.
+            // Native signal handling requires a native implementation.
             
         } catch (Exception e) {
             Slog.w(TAG, "Failed to install signal handlers: " + e.getMessage());
-        }
-    }
-    
-    
-    private static void handleNativeCrash(Thread thread, Throwable throwable) {
-        try {
-            String threadName = thread.getName();
-            String errorMessage = throwable.getMessage();
-            
-            Slog.w(TAG, "Native crash detected in thread: " + threadName + " - " + errorMessage);
-            
-            
-            if (isNativeCrash(throwable)) {
-                Slog.w(TAG, "Native crash confirmed, attempting recovery");
-                
-                
-                boolean recovered = attemptNativeCrashRecovery(thread, throwable);
-                
-                if (recovered) {
-                    Slog.d(TAG, "Successfully recovered from native crash");
-                    return; 
-                } else {
-                    Slog.w(TAG, "Failed to recover from native crash");
-                }
-            }
-            
-            
-            Thread.UncaughtExceptionHandler originalHandler = getOriginalExceptionHandler();
-            if (originalHandler != null) {
-                originalHandler.uncaughtException(thread, throwable);
-            }
-            
-        } catch (Exception e) {
-            Slog.e(TAG, "Error handling native crash: " + e.getMessage());
         }
     }
     
@@ -434,19 +395,6 @@ public class NativeCrashPrevention {
             
         } catch (Exception e) {
             Slog.w(TAG, "Failed to setup thread monitoring: " + e.getMessage());
-        }
-    }
-    
-    
-    private static Thread.UncaughtExceptionHandler getOriginalExceptionHandler() {
-        try {
-            
-            Field handlerField = Thread.class.getDeclaredField("defaultUncaughtExceptionHandler");
-            handlerField.setAccessible(true);
-            return (Thread.UncaughtExceptionHandler) handlerField.get(null);
-        } catch (Exception e) {
-            Slog.w(TAG, "Could not get original exception handler: " + e.getMessage());
-            return null;
         }
     }
     
